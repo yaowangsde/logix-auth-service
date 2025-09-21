@@ -1,0 +1,23 @@
+version: '3.9'
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: logix_auth
+    ports: ["5432:5432"]
+    volumes: [db_data:/var/lib/postgresql/data]
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@db:5432/logix_auth?sslmode=disable
+      JWT_ACCESS_SECRET: dev-access-secret-change
+      JWT_REFRESH_SECRET: dev-refresh-secret-change
+      DB_RUN_MIGRATIONS: "true"
+      CORS_ALLOW_ORIGINS: http://localhost:5173
+      COOKIE_DOMAIN: localhost
+    ports: ["8080:8080"]
+    depends_on: [db]
+volumes:
+  db_data:
